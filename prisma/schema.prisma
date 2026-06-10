@@ -11,3 +11,86 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  MANAGER
+  SITE_ENGINEER
+  ACCOUNTANT
+  CLIENT
+}
+
+enum ProjectStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  HOLD
+  CANCELLED
+}
+
+model User {
+  id          String   @id @default(uuid())
+  name        String
+  email       String   @unique
+  phone       String?
+  password    String
+  role        UserRole @default(MANAGER)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projects    Project[]
+}
+
+model Client {
+  id          String    @id @default(uuid())
+  name        String
+  email       String?   @unique
+  phone       String
+  address     String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  projects    Project[]
+}
+
+model Project {
+  id            String         @id @default(uuid())
+
+  title         String
+  description   String?
+  location      String
+  budget        Decimal?       @db.Decimal(12,2)
+
+  startDate     DateTime?
+  endDate       DateTime?
+
+  status        ProjectStatus @default(PENDING)
+
+  clientId      String
+  client        Client @relation(fields: [clientId], references: [id])
+
+  managerId     String?
+  manager       User? @relation(fields: [managerId], references: [id])
+
+  stages        ProjectStage[]
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ProjectStage {
+  id            String   @id @default(uuid())
+
+  title         String
+  description   String?
+  completed     Boolean @default(false)
+
+  projectId     String
+  project       Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
