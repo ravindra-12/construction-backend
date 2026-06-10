@@ -16,7 +16,7 @@ app.use(
 
 app.use(morgan('dev'));
 
-app.use('/api/v1/auth', authRoutes);
+
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -27,5 +27,7 @@ app.get('/', (_req, res) => {
     message: 'Construction Backend Running 🚀',
   });
 });
+
+app.use('/api/v1/auth', authRoutes);
 
 export default app;

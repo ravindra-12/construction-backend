@@ -5,42 +5,31 @@ import {
 } from '../../utils/hash';
 import { generateToken } from '../../utils/jwt';
 
-export const registerUser = async (
-  data: any
-) => {
-  const existingUser =
-    await prisma.user.findUnique({
-      where: {
-        email: data.email,
-      },
-    });
+export const registerUser = async (data: any) => {
+  const existingUser = await prisma.user.findUnique({
+    where: {
+      email: data.email,
+    },
+  });
 
   if (existingUser) {
-    throw new Error(
-      'User already exists'
-    );
+    throw new Error("User already exists");
   }
 
-  const hashedPassword =
-    await hashPassword(
-      data.password
-    );
+  const hashedPassword = await hashPassword(data.password);
 
-  const user =
-    await prisma.user.create({
-      data: {
-        ...data,
-        password:
-          hashedPassword,
-        role: 'SUPER_ADMIN',
-      },
-    });
+  const user = await prisma.user.create({
+    data: {
+      ...data,
+      password: hashedPassword,
+      role: "SUPER_ADMIN",
+    },
+  });
 
-  const token =
-    generateToken({
-      id: user.id,
-      role: user.role,
-    });
+  const token = generateToken({
+    id: user.id,
+    role: user.role,
+  });
 
   return {
     user,
